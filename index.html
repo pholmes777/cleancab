@@ -56,7 +56,7 @@
   <h3>Connection</h3>
   <div class="container">
     <div class="row">
-        <p id="connectingVersion">Cleancab App Version: 1.11a</p>
+        <p id="connectingVersion">Cleancab App Version: 1.12</p>
     </div>
     <div class="row">
       <div style="width: 100%;height: 150px;background-image: url('cleancab.png'); background-repeat: no-repeat; background-size: contain; background-position: center;">
@@ -164,18 +164,6 @@
         <input type="text" id="sAtmosphericPressure" readonly value="unknown">
       </div>
     </div>    
-    <div class="row" id="adcVoltage0Div" style="display:none">
-      <div class="col-35"><label>12V</label></div>
-      <div class="col-65"><input type="text" id="sAdcVoltage0" readonly value="unknown"></div>
-    </div>
-    <div class="row" id="adcVoltage1Div" style="display:none">
-      <div class="col-35"><label>24V</label></div>
-      <div class="col-65"><input type="text" id="sAdcVoltage1" readonly value="unknown"></div>
-    </div>
-    <div class="row" id="adcVoltage2Div" style="display:none">
-      <div class="col-35"><label>Motor 0-10V</label></div>
-      <div class="col-65"><input type="text" id="sAdcVoltage2" readonly value="unknown"></div>
-    </div>
     <div class="row" id="temperatureDiv">
       <div class="col-35">
         <label>Temperature</label>
@@ -210,11 +198,23 @@
     </div>
     <div class="row">
       <div class="col-35">
-        <label>CO2</label>
+        <label>CO2 State</label>
       </div>
       <div class="col-65">
         <input type="text" id="sCO2State" readonly value="Disabledx">
       </div>
+    </div>
+    <div class="row" id="adcVoltage2Div" style="display:none">
+      <div class="col-35"><label>Motor 0-10V</label></div>
+      <div class="col-65"><input type="text" id="sAdcVoltage2" readonly value="unknown"></div>
+    </div>    
+    <div class="row" id="adcVoltage0Div" style="display:none">
+      <div class="col-35"><label>12V</label></div>
+      <div class="col-65"><input type="text" id="sAdcVoltage0" readonly value="unknown"></div>
+    </div>
+    <div class="row" id="adcVoltage1Div" style="display:none">
+      <div class="col-35"><label>24V</label></div>
+      <div class="col-65"><input type="text" id="sAdcVoltage1" readonly value="unknown"></div>
     </div>
     </form>
   </div>
@@ -3354,7 +3354,9 @@ class blueToothStatus extends blueToothIf
         atmosphericDiv.style.display = "none";
         temperatureDiv.style.display = "none";
         humityDiv.style.display = "none";
-        adcVoltageDivs.forEach(div => div.style.display = "none");
+        adcVoltageDivs[0].style.display = "none";
+        adcVoltageDivs[1].style.display = "none";
+        adcVoltageDivs[2].style.display = "block";
       }
       else
       {
@@ -3363,7 +3365,9 @@ class blueToothStatus extends blueToothIf
         atmosphericDiv.style.display = "block";
         temperatureDiv.style.display = "block";
         humityDiv.style.display = "block";
-        adcVoltageDivs.forEach(div => div.style.display = (supportedBitmap & 0x04) ? "block" : "none");
+        adcVoltageDivs[0].style.display = (supportedBitmap & 0x04) ? "block" : "none";
+        adcVoltageDivs[1].style.display = (supportedBitmap & 0x04) ? "block" : "none";
+        adcVoltageDivs[2].style.display = "block";
       }
     }
 
@@ -3398,6 +3402,11 @@ class blueToothStatus extends blueToothIf
         
         sFanSpeedBar.style.width = fan + '%';
         sFanSpeedBar.innerHTML = fan + '%';
+
+        if (!(supportedBitmap & 0x04))
+        {
+            sAdcVoltage[2].value = (fan / 10).toFixed(1) + " V";
+        }
 
         sDoorState.value = this.valueToText(readValue.getUint8(1), "Closed", "Disabled", "Opened");
         if (protocolVersion < 2)
@@ -3488,7 +3497,7 @@ class blueToothStatus extends blueToothIf
           {
             for (let channel = 0; channel < 3; channel++)
             {
-              sAdcVoltage[channel].value = (readValue.getInt32(idx, true) / 1000).toFixed(3) + " V";
+              sAdcVoltage[channel].value = (readValue.getInt32(idx, true) / 1000).toFixed(1) + " V";
               idx += 4;
             }
           }
