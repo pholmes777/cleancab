@@ -3,18 +3,20 @@
 const VERSION = "v9"
 const APP_NAME = "cleancab-app";
 const CACHE_NAME = `${APP_NAME}-${VERSION}`;
+const APP_BASE = new URL(".", self.location.href).pathname.replace(/\/$/, "");
+const appPath = (path) => `${APP_BASE}/${path}`;
 
 const APP_STATIC_RESOURCES = [
-    '/app-images/appicon-144.png',
-    '/app-images/appicon-192.png',
-    '/app-images/appicon-256.png',
-    '/app-images/appicon-512.png',
-    '/index.html',
-    '/fallback.html',
-    '/manifest.json',
-    '/cleancab.png',
-    '/styleph.css',
-    '/chart.umd.min.js'];
+    appPath('app-images/appicon-144.png'),
+    appPath('app-images/appicon-192.png'),
+    appPath('app-images/appicon-256.png'),
+    appPath('app-images/appicon-512.png'),
+    appPath('index.html'),
+    appPath('fallback.html'),
+    appPath('manifest.json'),
+    appPath('cleancab.png'),
+    appPath('styleph.css'),
+    appPath('chart.umd.min.js')];
                 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -70,8 +72,8 @@ self.addEventListener("fetch", (event) =>
   if (event.request.mode === "navigate") 
   {
     event.respondWith(
-      caches.match('/index.html').then((cachedResponse) => 
-        cachedResponse || fetch(event.request).catch(() => caches.match('/index.html'))
+      caches.match(appPath('index.html')).then((cachedResponse) => 
+        cachedResponse || fetch(event.request).catch(() => caches.match(appPath('index.html')))
       )
     );
     return;
@@ -85,7 +87,7 @@ self.addEventListener("fetch", (event) =>
       const requestUrl = new URL(event.request.url);
       const normalizedRequest = requestUrl.pathname;
 
-      if (normalizedRequest === '/serviceworker.js') {
+      if (normalizedRequest === appPath('serviceworker.js')) {
         return fetch(event.request);
       }
 
@@ -110,7 +112,7 @@ self.addEventListener("fetch", (event) =>
         return response;
       } catch (error) {
         console.error("Fetching failed:", error);
-        return caches.match('/fallback.html').then((fallback) =>
+        return caches.match(appPath('fallback.html')).then((fallback) =>
             fallback || new Response("Offline", { status: 503 })
         );
       }
